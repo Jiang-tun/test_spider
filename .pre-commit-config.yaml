@@ -1,0 +1,80 @@
+# Pre-commit 配置
+# 官方文档: https://pre-commit.com/
+#
+# 快速开始:
+#   uv sync --group dev            # 安装含 pre-commit 的 dev 依赖
+#   uv run pre-commit install      # 安装 git hook
+#   uv run pre-commit run --all-files   # 对全量文件执行一次
+#
+# 升级所有 hook 版本:
+#   uv run pre-commit autoupdate
+
+default_language_version:
+  python: python3.12
+
+# 对于较慢的 hook（例如 mypy），默认仅在 pre-push 阶段运行
+default_stages: [pre-commit]
+
+# 全局排除目录/文件
+exclude: |
+  (?x)^(
+    alembic/versions/.*|
+    \.venv/.*|
+    build/.*|
+    dist/.*|
+    uv\.lock
+  )$
+
+repos:
+  # ---------------------------------------------------------------------------
+  # 通用基础检查（空白字符、文件末尾、大文件、合法 YAML/TOML 等）
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: debug-statements
+      - id: detect-private-key
+
+  # ---------------------------------------------------------------------------
+  # Ruff: linter + formatter（替代 flake8 / isort / black / pyupgrade）
+  # 规则与 pyproject.toml 的 [tool.ruff] 配置一致
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.12
+    hooks:
+      # 先执行 ruff 检查并自动修复
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      # 再执行 ruff 格式化
+      - id: ruff-format
+
+  # ---------------------------------------------------------------------------
+  # Mypy: 静态类型检查
+  # 规则与 pyproject.toml 的 [tool.mypy] 配置一致
+  # 说明：mypy 较慢，默认仅在 pre-push 阶段运行；如需每次提交都跑，删掉 stages 即可
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.20.2
+    hooks:
+      - id: mypy
+        stages: [pre-push]
+        files: ^app/
+        args: [--config-file=pyproject.toml]
+        additional_dependencies:
+          - pydantic>=2.0
+          - pydantic-settings>=2.0
+          - sqlmodel>=0.0.38
+          - fastapi>=0.115
+          - types-pymysql
