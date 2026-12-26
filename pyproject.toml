@@ -60,11 +60,11 @@ markers = [
 # -----------------------------------------------------------------------------
 # uv 镜像源：默认使用 pypi.org；内网用户取消下方注释即可启用腾讯镜像
 # -----------------------------------------------------------------------------
-# [[tool.uv.index]]
-# # 腾讯镜像源，同步自pypi
-# url = "https://mirrors.tencent.com/pypi/simple"
-# name = "mirrors_pypi"
-# default = true
+[[tool.uv.index]]
+# 腾讯镜像源，同步自pypi
+url = "https://mirrors.cloud.tencent.com/pypi/simple"
+name = "mirrors_pypi"
+default = true
 #
 # [[tool.uv.index]]
 # # 腾讯镜像源，同步自pypi
