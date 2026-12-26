@@ -1,10 +1,17 @@
 # syntax=docker/dockerfile:1
 
-FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS builder
+ARG UV_IMAGE=ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+ARG PYTHON_IMAGE=python:3.12-slim-bookworm
+
+FROM ${UV_IMAGE} AS builder
+
+ARG UV_INDEX_URL=https://mirrors.cloud.tencent.com/pypi/simple
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
-    UV_PYTHON_DOWNLOADS=never
+    UV_PYTHON_DOWNLOADS=never \
+    UV_HTTP_TIMEOUT=120 \
+    UV_INDEX_URL=${UV_INDEX_URL}
 
 WORKDIR /app
 
@@ -14,7 +21,9 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-project
 
 
-FROM python:3.12-slim-bookworm AS runtime
+FROM ${PYTHON_IMAGE} AS runtime
+
+ARG APT_MIRROR=mirrors.cloud.tencent.com
 
 ENV APP_ENV=production \
     PYTHONUNBUFFERED=1 \
@@ -22,7 +31,12 @@ ENV APP_ENV=production \
     PATH="/app/.venv/bin:$PATH" \
     HOME=/home/app
 
-RUN apt-get update \
+RUN if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
+        sed -i "s|deb.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list.d/debian.sources; \
+    elif [ -f /etc/apt/sources.list ]; then \
+        sed -i "s|deb.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list; \
+    fi \
+    && apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
         chromium \
