@@ -32,7 +32,7 @@ class AmazonSpider(scrapy.Spider):
             self.logger.debug("Browser 已关闭")
 
         response = HtmlResponse(url=url, body=html, encoding="utf-8")
-        self.logger.debug("<<<",response)
+        self.logger.debug("<<< %s", response)
         for item in self.parse(response):
             yield item
 
