@@ -14,13 +14,14 @@ class AmazonSpider(scrapy.Spider):
 
     async def start(self):
 
-        options = ChromiumOptions()
-        options.auto_port()
-        options.set_browser_path('/usr/bin/chromium')
-        options.set_argument('--no-sandbox')
-        options.set_argument('--disable-dev-shm-usage')
+        co = ChromiumOptions()
+        co.set_local_port(9222)  # 固定端口，避免 auto_port 的随机性
+        co.set_browser_path('/usr/bin/chromium')
+        co.headless()  # 或 co.set_argument('--headless=new')
+        co.set_argument('--no-sandbox')
+        co.set_argument('--disable-dev-shm-usage')
 
-        page = await asyncio.to_thread(ChromiumPage, options)
+        page = await asyncio.to_thread(ChromiumPage, co)
         try:
             target_url = self.start_urls[0]
             await asyncio.to_thread(page.get, target_url, timeout=12)
