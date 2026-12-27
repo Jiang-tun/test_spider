@@ -15,12 +15,15 @@ class AmazonSpider(scrapy.Spider):
     async def start(self):
 
         co = ChromiumOptions()
-        co.set_local_port(9222)  # 固定端口，避免 auto_port 的随机性
         co.set_browser_path('/usr/bin/chromium')
-        co.headless()  # 或 co.set_argument('--headless=new')
+        co.set_local_port(9222)
+        co.set_user_data_path('/tmp/chrome-profile-amazon')  # 关键：独立目录，避免冲突
+        co.headless(True)
+        co.set_argument('--headless=new')  # 显式加，比 headless() 更明确
         co.set_argument('--no-sandbox')
         co.set_argument('--disable-dev-shm-usage')
-
+        co.set_argument('--disable-gpu')
+        
         page = await asyncio.to_thread(ChromiumPage, co)
         try:
             target_url = self.start_urls[0]
