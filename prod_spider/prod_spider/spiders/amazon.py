@@ -16,7 +16,6 @@ class AmazonSpider(scrapy.Spider):
 
         options = ChromiumOptions()
         options.auto_port()
-        options.headless()
         options.set_browser_path('/usr/bin/chromium')
         options.set_argument('--no-sandbox')
         options.set_argument('--disable-dev-shm-usage')
