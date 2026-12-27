@@ -14,7 +14,13 @@ class EbaySpider(scrapy.Spider):
     start_urls = ["https://cn.ebay.com/b/Camera-Lenses/3323/bn_1884683"]
 
     async def start(self):
-        option = ChromiumOptions().auto_port().headless()
+        option = ChromiumOptions()
+        option.auto_port()
+        option.headless()
+        option.set_browser_path('/usr/bin/chromium')
+        option.set_argument('--no-sandbox')
+        option.set_argument('--disable-dev-shm-usage')
+
         if str(getattr(self, "headless", False)).lower() in {"1", "true", "yes"}:
             option.headless()
         page = await asyncio.to_thread(ChromiumPage, option)
@@ -42,7 +48,7 @@ class EbaySpider(scrapy.Spider):
                 await asyncio.to_thread(page.refresh, True)
                 await asyncio.to_thread(page.wait.doc_loaded, timeout=15)
                 await asyncio.to_thread(page.wait, 2)
-                html = page.html为21
+                html = page.html
                 url = page.url or target_url
                 response = HtmlResponse(url=url, body=html, encoding="utf-8")
         finally:

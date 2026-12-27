@@ -13,7 +13,14 @@ class AmazonSpider(scrapy.Spider):
     start_urls = ["https://www.amazon.com/s?k=iphone"]
 
     async def start(self):
-        options = ChromiumOptions().auto_port().headless()
+
+        options = ChromiumOptions()
+        options.auto_port()
+        options.headless()
+        options.set_browser_path('/usr/bin/chromium')
+        options.set_argument('--no-sandbox')
+        options.set_argument('--disable-dev-shm-usage')
+
         page = await asyncio.to_thread(ChromiumPage, options)
         try:
             target_url = self.start_urls[0]
