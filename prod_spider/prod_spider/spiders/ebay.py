@@ -14,16 +14,16 @@ class EbaySpider(scrapy.Spider):
     start_urls = ["https://cn.ebay.com/b/Camera-Lenses/3323/bn_1884683"]
 
     async def start(self):
-        option = ChromiumOptions()
-        option.auto_port()
-        option.headless()
-        option.set_browser_path('/usr/bin/chromium')
-        option.set_argument('--no-sandbox')
-        option.set_argument('--disable-dev-shm-usage')
+        co = ChromiumOptions()
+        co.set_local_port(9222)  # 固定端口，避免 auto_port 的随机性
+        co.set_browser_path('/usr/bin/chromium')
+        co.headless()  # 或 co.set_argument('--headless=new')
+        co.set_argument('--no-sandbox')
+        co.set_argument('--disable-dev-shm-usage')
 
         if str(getattr(self, "headless", False)).lower() in {"1", "true", "yes"}:
-            option.headless()
-        page = await asyncio.to_thread(ChromiumPage, option)
+            co.headless()
+        page = await asyncio.to_thread(ChromiumPage, co)
 
         try:
             target_url = self.start_urls[0]
