@@ -35,7 +35,7 @@ class EbaySpider(scrapy.Spider):
             html = page.html
             url = page.url or target_url
             response = HtmlResponse(url=url, body=html, encoding="utf-8")
-            self.logger.info(f":::{response}")
+            self.logger.info(f":::{response.text}")
             for attempt in range(1, 4):
                 page_title = (response.xpath("//title/text()").get() or "").strip()
                 if page_title != "Error Page | eBay" and self._find_cards(response):
